@@ -2,7 +2,7 @@ import { cardById, cardLabel, roomOfCard } from '../data/cards.js';
 import { EASY_FIND, HARD_FIND } from '../data/findQuestions.js';
 import { RECIPES } from '../data/recipes.js';
 import { PROVERBS } from '../data/proverbs.js';
-import { withRo, withEunNeun } from './korean.js';
+import { withEunNeun } from './korean.js';
 
 const easyById = new Map(EASY_FIND.map(q => [q.id, q]));
 const hardById = new Map(HARD_FIND.map(q => [q.id, q]));
@@ -38,8 +38,7 @@ export function handleScan(game, settings, progress, cardId) {
 
   if (cardId === 'S00') {
     if (progress.stage === 'start') {
-      const room = roomName(settings, 0);
-      return result({ ...progress, stage: 'find' }, 'started', `${withRo(room)} 가서 숨어 있는 카드를 찾아봐!`, 0);
+      return result({ ...progress, stage: 'find' }, 'started', '게임 시작!', 0);
     }
     return result(progress, 'restartPrompt', '처음부터 다시 할까?');
   }
@@ -74,7 +73,7 @@ function afterFind(game, settings, progress, okText) {
   if (!findCleared(game, progress.found)) return result(progress, 'ok', okText);
   const next = clearStage(settings, progress, 'collect');
   const digit = next.digits[next.digits.length - 1];
-  return result(next, 'stageClear', `자물쇠 숫자 [${digit}] 획득! 이제 ${withRo(roomName(settings, 1))} 가!`, 1);
+  return result(next, 'stageClear', `자물쇠 숫자 [${digit}] 획득!`, 1);
 }
 
 function judgeFind(game, settings, progress, id) {
@@ -126,7 +125,7 @@ export function completeMaze(game, settings, progress) {
   if (progress.stage !== 'maze') return result(progress, 'already', '미로는 벌써 풀었어!');
   if (game.mode === 'easy') {
     const next = clearStage(settings, progress, 'lock');
-    return result(next, 'stageClear', `자물쇠 숫자 [${next.digits[2]}] 획득! 이제 ${withRo(roomName(settings, 2))} 가!`, 2);
+    return result(next, 'stageClear', `자물쇠 숫자 [${next.digits[2]}] 획득!`, 2);
   }
   return result({ ...progress, stage: 'quiz' }, 'ok', '미로 통과! 이제 문제야');
 }
@@ -136,5 +135,5 @@ export function answerProverb(game, settings, progress, choice) {
   const p = proverbById.get(game.proverb);
   if (choice !== p.answer) return result(progress, 'wrong', '다시 생각해 봐!');
   const next = clearStage(settings, progress, 'lock');
-  return result(next, 'stageClear', `자물쇠 숫자 [${next.digits[2]}] 획득! 이제 ${withRo(roomName(settings, 2))} 가!`, 2);
+  return result(next, 'stageClear', `자물쇠 숫자 [${next.digits[2]}] 획득!`, 2);
 }

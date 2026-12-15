@@ -18,7 +18,8 @@ describe('start', () => {
     const r = handleScan(game, settings, initialProgress(), 'S00');
     expect(r.progress.stage).toBe('find');
     expect(r.feedback).toMatchObject({ kind: 'started', room: 0 });
-    expect(r.feedback.text).toContain('거실');
+    // 장소 안내는 다음 화면(공간 안내)이 맡는다. 결과 창에서 겹치지 않게.
+    expect(r.feedback.text).toBe('게임 시작!');
   });
   it('fruit card before the start card asks for the start QR', () => {
     const r = handleScan(game, settings, initialProgress(), 'F02');
@@ -41,7 +42,7 @@ describe('find', () => {
     expect(r.progress.stage).toBe('find');
     r = handleScan(game, settings, r.progress, 'F09');
     expect(r.feedback).toMatchObject({ kind: 'stageClear', room: 1 });
-    expect(r.feedback.text).toContain('주방');
+    expect(r.feedback.text).toBe('자물쇠 숫자 [3] 획득!');
     expect(r.progress.digits).toEqual(['3']);
     expect(r.progress.stage).toBe('collect');
   });
@@ -176,5 +177,16 @@ describe('maze, proverb, lock, success', () => {
     const copy = structuredClone(p);
     handleScan(game, settings, p, 'F02');
     expect(p).toEqual(copy);
+  });
+});
+
+describe('result panel copy leaves the place to the next screen', () => {
+  it('easy maze and proverb clears name only the digit', () => {
+    const lockSettings = { ...settings, code: '352' };
+    const g = { ...game, mode: 'easy', hardFind: null, proverb: null };
+    const m = completeMaze(g, lockSettings, { ...initialProgress(), stage: 'maze', digits: ['3', '5'] });
+    expect(m.feedback.text).toBe('자물쇠 숫자 [2] 획득!');
+    const q = answerProverb(game, lockSettings, { ...initialProgress(), stage: 'quiz', digits: ['3', '5'] }, '오는');
+    expect(q.feedback.text).toBe('자물쇠 숫자 [2] 획득!');
   });
 });
