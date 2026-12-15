@@ -133,3 +133,40 @@ h1, h2, .title { font-family: 'Jua', sans-serif; font-weight: 400; margin: 0; }
 .counter { font-family: 'Jua', sans-serif; font-size: 22px; background: var(--gold); border: 3px solid var(--ink); border-radius: 999px; padding: 2px 14px; }
 .recipe-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .recipe-name { font-family: 'Jua', sans-serif; font-size: 22px; margin: 0; color: var(--santa); }
+
+/* maze */
+.maze-wrap { background: var(--card); border: var(--line); border-radius: 18px; padding: 10px; box-shadow: 0 5px 0 var(--ink); }
+.maze-grid { display: grid; aspect-ratio: 1; width: 100%; touch-action: none; user-select: none; }
+.maze-cell { position: relative; aspect-ratio: 1; border: 2px solid transparent; display: flex; align-items: center; justify-content: center; }
+.maze-cell.wn { border-top-color: var(--ink); }
+.maze-cell.we { border-right-color: var(--ink); }
+.maze-cell.ws { border-bottom-color: var(--ink); }
+.maze-cell.ww { border-left-color: var(--ink); }
+.maze-goal { display: flex; width: 90%; }
+.maze-goal svg { width: 100%; height: auto; }
+.maze-me { position: absolute; inset: 6%; display: flex; }
+.maze-pad { display: grid; grid-template-columns: repeat(3, 72px); grid-template-areas: ". n ." "w . e" ". s ."; gap: 6px; justify-content: center; }
+.maze-pad .icon-btn { width: 72px; height: 64px; }
+.arrow-n { grid-area: n; } .arrow-w { grid-area: w; } .arrow-e { grid-area: e; } .arrow-s { grid-area: s; }
+.screen-overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(42, 37, 34, .55); z-index: 10; }
+.screen-overlay.open { display: flex; }
+
+/* quiz */
+.proverb { font-family: 'Jua', sans-serif; font-size: 26px; line-height: 1.7; text-align: center; }
+.blank { display: inline-block; min-width: 72px; border-bottom: 4px solid var(--santa); color: var(--santa); text-align: center; margin: 0 4px; }
+.blank.filled { color: var(--pine); border-bottom-color: var(--pine); }
+.quiz-msg { min-height: 1.5em; text-align: center; font-family: 'Jua', sans-serif; font-size: 20px; }
+
+/* lock */
+.lock-panel { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.lock-icon { color: var(--santa); }
+.lock-digits { display: flex; gap: 14px; }
+.lock-slot { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.lock-digit { width: 68px; height: 84px; display: flex; align-items: center; justify-content: center; font-family: 'Jua', sans-serif; font-size: 48px; background: var(--gold); border: var(--line); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); }
+.lock-msg { font-size: 18px; }
+
+/* success */
+.success-art { display: flex; justify-content: center; margin-top: 12px; }
+.success-title { font-family: 'Jua', sans-serif; font-size: 32px; text-align: center; margin: 0; }
+.success-card { text-align: center; color: var(--ink); }
+.success-gift { font-family: 'Jua', sans-serif; font-size: 26px; margin: 8px 0 0; color: var(--santa); }
