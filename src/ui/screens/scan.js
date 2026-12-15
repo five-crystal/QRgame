@@ -9,6 +9,7 @@ import { screenForStage } from '../stageScreen.js';
 const CAMERA_HELP = {
   denied: ['카메라를 허용해 주세요', '주소창의 카메라 아이콘이나 휴대폰 설정 → 브라우저 → 카메라에서 "허용"으로 바꾼 뒤 다시 시도해 주세요.'],
   nocamera: ['카메라를 찾을 수 없어요', '카메라가 있는 휴대폰에서 열어 주세요.'],
+  busy: ['카메라를 켜지 못했어요', '다른 앱이나 다른 탭이 카메라를 쓰고 있어요. 카메라를 쓰는 앱(캡컷, 카메라, 영상통화 등)과 다른 브라우저 탭을 닫고 [다시 시도]를 눌러 주세요.'],
   other: ['카메라를 켜지 못했어요', '잠시 뒤 다시 시도해 주세요. 다른 앱이 카메라를 쓰고 있으면 닫아 주세요.'],
 };
 
@@ -33,7 +34,7 @@ export function render(app) {
   };
   const closePanel = () => { overlay.replaceChildren(); overlay.classList.remove('open'); };
 
-  const begin = async () => {
+  const begin = async (attempt = 1) => {
     closePanel();
     busy = false;
     try {
@@ -41,12 +42,20 @@ export function render(app) {
       if (!alive) { s.stop(); return; }
       scanner = s;
     } catch (err) {
-      const [head, body] = CAMERA_HELP[err?.reason] ?? CAMERA_HELP.other;
+      if (!alive) return;
+      const reason = err?.reason ?? 'other';
+      // 앞 화면의 카메라가 아직 덜 꺼졌을 때처럼 잠깐의 오류는 한 번 저절로 다시 해 본다.
+      if (attempt === 1 && (reason === 'other' || reason === 'busy')) {
+        setTimeout(() => { if (alive) begin(2); }, 800);
+        return;
+      }
+      const [head, body] = CAMERA_HELP[reason] ?? CAMERA_HELP.other;
       busy = true;
       showPanel([
         h('h2', { class: 'result-title bad' }, head),
         h('p', { class: 'result-text' }, body),
-        h('button', { class: 'btn btn-primary', type: 'button', onClick: begin }, '다시 시도'),
+        h('button', { class: 'btn btn-primary', type: 'button', onClick: () => begin() }, '다시 시도'),
+        h('p', { class: 'error-detail' }, `오류 내용: ${err?.message || '알 수 없음'}`),
       ]);
     }
   };
@@ -90,7 +99,7 @@ export function render(app) {
       good || already
         ? h('button', { class: 'btn btn-santa', type: 'button', onClick: () => app.go(nextScreen(r.feedback, r.progress)) },
           r.feedback.kind === 'success' ? '선물 확인하기' : '다음 QR 찾기')
-        : h('button', { class: 'btn btn-primary', type: 'button', onClick: begin }, '다시 찍기'),
+        : h('button', { class: 'btn btn-primary', type: 'button', onClick: () => begin() }, '다시 찍기'),
       !good && h('button', { class: 'btn btn-ghost', type: 'button', onClick: () => app.go(screenForStage(r.progress.stage)) }, '문제 다시 보기'),
     ]);
   };

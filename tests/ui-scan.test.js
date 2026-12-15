@@ -1,13 +1,13 @@
 import { it, expect, beforeEach, afterEach, vi } from 'vitest';
 
-const scannerMock = vi.hoisted(() => ({ onText: null, stops: 0, starts: 0, fail: null }));
+const scannerMock = vi.hoisted(() => ({ onText: null, stops: 0, starts: 0, fail: null, detail: null }));
 vi.mock('../src/qr/scanner.js', async importOriginal => {
   const real = await importOriginal();
   return {
     ...real,
     startScanner: vi.fn(async (_video, onText) => {
       scannerMock.starts++;
-      if (scannerMock.fail) throw new real.ScannerError(scannerMock.fail);
+      if (scannerMock.fail) throw new real.ScannerError(scannerMock.fail, scannerMock.detail ?? scannerMock.fail);
       scannerMock.onText = onText;
       return { stop: () => { scannerMock.stops++; } };
     }),
@@ -34,7 +34,7 @@ function start(progress = initialProgress()) {
 const button = text => [...root.querySelectorAll('button')].find(b => b.textContent.includes(text));
 const flush = () => new Promise(r => setTimeout(r, 0));
 
-beforeEach(() => { localStorage.clear(); Object.assign(scannerMock, { onText: null, stops: 0, starts: 0, fail: null }); });
+beforeEach(() => { localStorage.clear(); Object.assign(scannerMock, { onText: null, stops: 0, starts: 0, fail: null, detail: null }); });
 afterEach(() => vi.useRealTimers());
 
 it('scan gate ignores the same QR within 2.5 s', () => {
@@ -117,4 +117,23 @@ it('room screen: before start asks for the start QR, then names the room', () =>
   expect(root.textContent).toContain('거실');
   button('도착했어').click();
   expect(app2.screen).toBe('find');
+});
+
+it('an unknown camera error retries once by itself, then shows the reason', async () => {
+  vi.useFakeTimers();
+  scannerMock.fail = 'other';
+  scannerMock.detail = 'NotReadableError: Could not start video source';
+  start().go('scan');
+  await vi.advanceTimersByTimeAsync(0);
+  expect(root.querySelector('.result-panel')).toBeNull();
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(scannerMock.starts).toBe(2);
+  expect(root.textContent).toContain('카메라를 켜지 못했어요');
+  expect(root.querySelector('.error-detail').textContent).toContain('NotReadableError');
+});
+it('a camera another app is using gets its own advice', async () => {
+  const { classifyCameraError } = await import('../src/qr/scanner.js');
+  expect(classifyCameraError({ name: 'NotReadableError', message: 'Could not start video source' }).reason).toBe('busy');
+  expect(classifyCameraError({ name: 'NotAllowedError' }).reason).toBe('denied');
+  expect(classifyCameraError('Camera not found.').reason).toBe('nocamera');
 });
