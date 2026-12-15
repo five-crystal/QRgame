@@ -88,3 +88,30 @@ it('new game button clears the current game after confirm', () => {
   button('새 게임 만들기').click();
   expect(loadState().game).toBeNull();
 });
+it('going to print saves the settings first', () => {
+  const app = start();
+  app.go('setup');
+  const room0 = root.querySelector('#room0');
+  room0.value = '놀이방';
+  room0.dispatchEvent(new Event('input'));
+  root.querySelector('.topbar [aria-label="QR 카드 인쇄"]').click();
+  expect(loadState().settings.rooms[0].name).toBe('놀이방');
+  expect(app.settings().rooms[0].name).toBe('놀이방');
+  expect(app.screen).toBe('print');
+});
+it('the bottom print button also saves, but not when the code is wrong', () => {
+  const app = start();
+  app.go('setup');
+  const code = root.querySelector('#code');
+  code.value = '12';
+  code.dispatchEvent(new Event('input'));
+  button('QR 카드 인쇄하기').click();
+  expect(app.screen).toBe('setup');
+  expect(loadState().settings).toBeNull();
+  expect(root.textContent).toContain('숫자 3자리를 넣어 주세요');
+  code.value = '352';
+  code.dispatchEvent(new Event('input'));
+  button('QR 카드 인쇄하기').click();
+  expect(loadState().settings.code).toBe('352');
+  expect(app.screen).toBe('print');
+});

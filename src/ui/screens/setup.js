@@ -9,12 +9,18 @@ const ROOM_ROLES = ['찾아 찍기 공간', '재료 + 미로 공간', '자물쇠
 export function render(app) {
   const draft = structuredClone(app.settings());
 
-  const saveBtn = h('button', { class: 'btn btn-primary', type: 'button', onClick: () => {
-    if (!isSettingsValid(draft)) return;
+  /** 저장한 뒤 다음 화면으로. 입력이 틀렸으면 저장하지 않고 이 화면에 남아 오류를 보여준다. */
+  const saveAndGo = screen => () => {
+    if (!isSettingsValid(draft)) {
+      validate();
+      error.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     saveSettings(draft);
-    app.setState({ savedSettings: draft });
-    app.go('home');
-  } }, '저장하고 돌아가기');
+    app.setState({ savedSettings: structuredClone(draft) });
+    app.go(screen);
+  };
+  const saveBtn = h('button', { class: 'btn btn-primary', type: 'button', onClick: saveAndGo('home') }, '저장하고 돌아가기');
   const error = h('p', { class: 'field-error', role: 'alert' });
   const notice = h('p', { class: 'muted small', role: 'status' });
 
@@ -47,7 +53,7 @@ export function render(app) {
     h('div', { class: 'stack-4' },
       h('div', { class: 'topbar' },
         h('h1', { class: 'title-l pine' }, '게임 준비하기'),
-        h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'QR 카드 인쇄', title: 'QR 카드 인쇄', html: icon('print', 22), onClick: () => app.go('print') })),
+        h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'QR 카드 인쇄', title: 'QR 카드 인쇄', html: icon('print', 22), onClick: saveAndGo('print') })),
       h('span', { class: 'muted small' }, '아이들 몰래 채워 주세요. 비워 두면 기본값으로 진행해요.')),
     !hasKoreanVoice() && h('p', { class: 'warn' }, '이 폰에는 한국어 음성이 없어서 소리 안내가 나오지 않아요. 글자로만 진행돼요.'),
     h('section', { class: 'stack-10' },
@@ -67,9 +73,9 @@ export function render(app) {
     error,
     h('div', { class: 'stack-10 actions' },
       saveBtn,
-      h('button', { class: 'btn btn-card', type: 'button', onClick: () => app.go('voice') },
+      h('button', { class: 'btn btn-card', type: 'button', onClick: saveAndGo('voice') },
         h('span', { html: icon('speaker', 22) }), '산타 목소리 넣기'),
-      h('button', { class: 'btn btn-card', type: 'button', onClick: () => app.go('print') },
+      h('button', { class: 'btn btn-card', type: 'button', onClick: saveAndGo('print') },
         h('span', { html: icon('print', 22) }), 'QR 카드 인쇄하기'),
       h('button', { class: 'btn btn-ghost', type: 'button', onClick: () => {
         if (!window.confirm('지금 하던 게임을 지우고 새로 시작할까요?')) return;
