@@ -1,13 +1,13 @@
 import { h } from '../dom.js';
 import { icon, giftArt } from '../art/icons.js';
 import { speak } from '../../audio/speech.js';
+import { successHead, successLine } from '../../audio/lines.js';
 import { clearGame } from '../../state/store.js';
 
 export function render(app) {
-  const together = app.state.game?.mode === 'together';
-  const head = together ? '둘이 힘을 합쳐 해냈구나!' : '해냈구나!';
+  const head = successHead(app.state.game);
   const gift = app.settings().giftPlace;
-  const say = () => speak(`${head} 진짜 선물은 바로, ${gift}`);
+  const say = () => speak(successLine(app.state.game, app.settings()));
 
   const el = h('main', { class: 'screen santa-bg' },
     h('div', { class: 'success-art', html: giftArt(148) }),

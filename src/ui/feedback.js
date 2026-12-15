@@ -1,4 +1,5 @@
 import { speak, playSound } from '../audio/speech.js';
+import { spokenText } from '../audio/lines.js';
 
 const POSITIVE = new Set(['ok', 'stageClear', 'started', 'success']);
 
@@ -10,5 +11,5 @@ export function isPositive(kind) {
 export function announce(feedback) {
   if (isPositive(feedback.kind)) playSound('correct');
   else if (feedback.kind !== 'already' && feedback.kind !== 'restartPrompt') playSound('wrong');
-  speak(feedback.kind === 'ok' || feedback.kind === 'stageClear' ? `성공했어! ${feedback.text}` : feedback.text);
+  speak(spokenText(feedback));
 }

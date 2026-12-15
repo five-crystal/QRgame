@@ -1,4 +1,4 @@
-const KEYS = { settings: 'sgf1.settings', game: 'sgf1.game', progress: 'sgf1.progress' };
+const KEYS = { settings: 'sgf1.settings', game: 'sgf1.game', progress: 'sgf1.progress', prepared: 'sgf1.prepared' };
 
 export const DEFAULT_SETTINGS = Object.freeze({
   rooms: [{ name: '거실', icon: 'sofa' }, { name: '주방', icon: 'pot' }, { name: '트리 밑', icon: 'tree' }],
@@ -24,7 +24,7 @@ function write(key, value) {
 }
 
 export function loadState() {
-  return { settings: read(KEYS.settings), game: read(KEYS.game), progress: read(KEYS.progress) };
+  return { settings: read(KEYS.settings), game: read(KEYS.game), progress: read(KEYS.progress), prepared: read(KEYS.prepared) };
 }
 
 export function saveSettings(settings) {
@@ -34,6 +34,15 @@ export function saveSettings(settings) {
 export function saveGame(game, progress) {
   write(KEYS.game, game);
   write(KEYS.progress, progress);
+}
+
+/** 크리스마스 당일 판: '함께 하기'를 누르면 늘 이 판으로 한다(산타 목소리 대사와 맞추려고). */
+export function savePrepared(game) {
+  write(KEYS.prepared, game);
+}
+
+export function clearPrepared() {
+  localStorage.removeItem(KEYS.prepared);
 }
 
 export function clearGame() {

@@ -2,6 +2,7 @@ import { h } from '../dom.js';
 import { icon } from '../art/icons.js';
 import { cardPicture, SWATCH } from '../art/cardArt.js';
 import { speak } from '../../audio/speech.js';
+import { easyLine } from '../../audio/lines.js';
 import { EASY_FIND, HARD_FIND } from '../../data/findQuestions.js';
 import { cardById } from '../../data/cards.js';
 
@@ -14,7 +15,7 @@ export function render(app) {
   const room = app.settings().rooms[0].name;
   const easyQ = game.easyFind ? EASY_FIND.find(q => q.id === game.easyFind) : null;
   const hardQ = game.hardFind ? HARD_FIND.find(q => q.id === game.hardFind) : null;
-  const sayEasy = () => easyQ && speak(easyQ.prompt);
+  const sayEasy = () => easyQ && speak(easyLine(game));
 
   const easyRow = easyQ && h('div', { class: `q-row ${progress.found.easy ? 'row-done' : ''}`, 'data-row': 'easy' },
     checkMark(progress.found.easy),

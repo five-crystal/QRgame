@@ -205,3 +205,16 @@ h1, h2, .title { font-family: 'Jua', sans-serif; font-weight: 400; margin: 0; }
   .sheet:last-child { page-break-after: auto; break-after: auto; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* santa voice */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+label.btn { display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.voice-h { font-family: 'Jua', sans-serif; font-size: 20px; margin: 0; }
+.voice-steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5; }
+.voice-note { background: var(--gold); border: var(--line); border-radius: 14px; padding: 10px 14px; margin: 0; }
+.voice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.voice-group { font-family: 'Jua', sans-serif; font-size: 17px; margin-top: 8px; }
+.voice-row { display: flex; align-items: center; gap: 10px; background: var(--card); border: 2px solid var(--ink); border-radius: 14px; padding: 8px 10px; }
+.voice-row.has { border-color: var(--pine); box-shadow: inset 6px 0 0 var(--pine); }
+.voice-no { font-family: 'Jua', sans-serif; font-size: 18px; min-width: 28px; }
+.voice-text { flex: 1; line-height: 1.45; }

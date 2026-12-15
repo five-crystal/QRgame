@@ -4,6 +4,7 @@ import { generateMaze, canMove, step, cellKey } from '../../game/maze.js';
 import { completeMaze } from '../../game/flow.js';
 import { announce } from '../feedback.js';
 import { speak } from '../../audio/speech.js';
+import { MAZE_LINE } from '../../audio/lines.js';
 
 const ARROWS = [['n', 'arrowN', '위로'], ['w', 'arrowW', '왼쪽으로'], ['e', 'arrowE', '오른쪽으로'], ['s', 'arrowS', '아래로']];
 
@@ -78,7 +79,7 @@ export function render(app) {
   const pad = h('div', { class: 'maze-pad' }, ARROWS.map(([dir, ic, label]) =>
     h('button', { class: `icon-btn arrow-${dir}`, type: 'button', 'data-dir': dir, 'aria-label': label, html: icon(ic, 30), onClick: () => move(dir) })));
 
-  const say = () => speak('루돌프가 선물까지 갈 수 있게 길을 찾아 줘!');
+  const say = () => speak(MAZE_LINE);
   const el = h('main', { class: 'screen' },
     h('div', { class: 'topbar' },
       h('span', { class: 'topbar-title' }, '미로 탈출'),

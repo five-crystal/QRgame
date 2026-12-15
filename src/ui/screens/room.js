@@ -1,6 +1,7 @@
 import { h } from '../dom.js';
 import { icon } from '../art/icons.js';
 import { speak } from '../../audio/speech.js';
+import { START_LINE, roomLine } from '../../audio/lines.js';
 import { currentRoom } from '../../game/flow.js';
 import { withRo } from '../../game/korean.js';
 import { screenForStage } from '../stageScreen.js';
@@ -24,7 +25,7 @@ export function render(app) {
     : progress.stage === 'lock'
       ? `${withRo(roomInfo.name)} 가서 자물쇠 상자를 찾아봐!`
       : `${withRo(roomInfo.name)} 가서 숨어 있는 QR 카드를 찾아봐!`;
-  const say = () => speak(atStart ? message : `다음 장소는 ${roomInfo.name}! ${message}`);
+  const say = () => speak(atStart ? START_LINE : roomLine(settings, roomIdx, progress.stage));
 
   const current = stepIndex(progress.stage);
   const dots = h('div', { class: 'dots', 'aria-label': `5단계 중 ${Math.max(1, current + 1)}단계` },

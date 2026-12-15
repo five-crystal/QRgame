@@ -13,10 +13,41 @@ function findVoice() {
 
 if (synth()) synth().addEventListener?.('voiceschanged', findVoice);
 
-/** 한국어로 읽어 준다. 앞에 읽던 말은 끊는다. */
+// 소리는 하나의 audio 요소를 계속 쓴다. 아이폰은 첫 터치 때 한 번 깨운 요소만 나중에 소리를 낸다.
+let voiceEl = null;
+let fxEl = null;
+let clips = new Map();
+const isTestEnv = () => typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent);
+
+function element(which) {
+  if (typeof Audio === 'undefined') return null;
+  if (which === 'voice') return (voiceEl ??= new Audio());
+  return (fxEl ??= new Audio());
+}
+
+/** 산타 목소리 파일 목록: Map(대사 문장 → 재생 주소) */
+export function setVoiceClips(map) {
+  clips = map ?? new Map();
+}
+
+export function hasVoiceClip(text) {
+  return clips.has(text);
+}
+
+/** 한국어로 읽어 준다. 산타 녹음이 있으면 녹음을, 없으면 기계 음성을. 앞에 하던 말은 끊는다. */
 export function speak(text) {
+  if (!text) return;
   const s = synth();
-  if (!s || !text) return;
+  const clip = clips.get(text);
+  const el = element('voice');
+  if (el && !el.paused) el.pause();
+  if (clip && el) {
+    if (s && (s.speaking || s.pending)) s.cancel();
+    el.src = clip;
+    el.play()?.catch?.(() => {});
+    return;
+  }
+  if (!s) return;
   if (s.speaking || s.pending) s.cancel();
   s.resume?.(); // 안드로이드 크롬이 멈춤 상태로 남는 경우
   const u = new SpeechSynthesisUtterance(text);
@@ -41,6 +72,13 @@ export function unlockSpeech() {
 export function installSpeechUnlock(doc) {
   const once = () => {
     unlockSpeech();
+    for (const which of ['voice', 'fx']) {
+      const el = element(which);
+      if (!el || isTestEnv()) continue;
+      if (!el.src) el.src = `${BASE}sounds/correct.wav`;
+      el.muted = true;
+      el.play()?.then?.(() => { el.pause(); el.muted = false; }, () => { el.muted = false; });
+    }
     doc.removeEventListener('pointerdown', once, true);
     doc.removeEventListener('touchend', once, true);
   };
@@ -59,9 +97,10 @@ export function hasKoreanVoice() {
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
 
 export function playSound(name) {
-  if (typeof Audio === 'undefined' || /jsdom/i.test(navigator.userAgent)) return;
+  if (typeof Audio === 'undefined' || isTestEnv()) return;
   try {
-    const a = new Audio(`${BASE}sounds/${name}.wav`);
+    const a = element('fx');
+    a.src = `${BASE}sounds/${name}.wav`;
     a.play()?.catch?.(() => {});
   } catch {
     // 소리는 꼭 필요하지 않다.

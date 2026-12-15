@@ -1,11 +1,12 @@
 import { h } from '../dom.js';
 import { icon } from '../art/icons.js';
 import { speak } from '../../audio/speech.js';
+import { LOCK_LINE } from '../../audio/lines.js';
 
 export function render(app) {
   const { progress } = app.state;
   const rooms = app.settings().rooms;
-  const say = () => speak('모은 숫자로 진짜 자물쇠를 열어 봐. 열리면 상자 안의 마지막 QR을 찍어!');
+  const say = () => speak(LOCK_LINE);
 
   const el = h('main', { class: 'screen' },
     h('div', { class: 'topbar' },

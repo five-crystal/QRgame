@@ -5,6 +5,7 @@ import { answerProverb } from '../../game/flow.js';
 import { makeRng, shuffle } from '../../game/rng.js';
 import { announce } from '../feedback.js';
 import { speak } from '../../audio/speech.js';
+import { quizLine } from '../../audio/lines.js';
 
 export function render(app) {
   const { game } = app.state;
@@ -14,7 +15,7 @@ export function render(app) {
 
   const blank = h('span', { class: 'blank' }, '?');
   const message = h('p', { class: 'quiz-msg', 'aria-live': 'polite' });
-  const say = () => speak(`빈칸에 들어갈 말을 골라 봐! ${p.before}, 무엇, ${p.after.trim()}`);
+  const say = () => speak(quizLine(game));
 
   const buttons = choices.map(choice => h('button', {
     class: 'btn btn-card', type: 'button', 'data-choice': choice,

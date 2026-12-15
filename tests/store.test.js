@@ -8,7 +8,7 @@ const progress = { stage: 'collect', found: { easy: true, hard: true }, pending:
 beforeEach(() => localStorage.clear());
 
 it('empty storage loads nulls', () => {
-  expect(loadState()).toEqual({ settings: null, game: null, progress: null });
+  expect(loadState()).toEqual({ settings: null, game: null, progress: null, prepared: null });
 });
 it('round trips game and progress (resume after reload)', () => {
   saveGame(game, progress);
@@ -20,7 +20,7 @@ it('round trips settings', () => {
 });
 it('clearGame keeps settings', () => {
   saveSettings(settings); saveGame(game, progress); clearGame();
-  expect(loadState()).toEqual({ settings, game: null, progress: null });
+  expect(loadState()).toEqual({ settings, game: null, progress: null, prepared: null });
 });
 it('corrupted JSON loads as null instead of throwing', () => {
   localStorage.setItem('sgf1.progress', '{oops');

@@ -2,6 +2,7 @@ import { h } from '../dom.js';
 import { icon } from '../art/icons.js';
 import { cardPicture } from '../art/cardArt.js';
 import { speak } from '../../audio/speech.js';
+import { recipeLine } from '../../audio/lines.js';
 import { RECIPES } from '../../data/recipes.js';
 import { cardById } from '../../data/cards.js';
 import { requiredCollect } from '../../game/flow.js';
@@ -23,10 +24,7 @@ export function render(app) {
     h('span', { class: 'q-num' }, '+−'),
     h('span', { class: 'q-text big' }, c.text)));
 
-  const sayRecipe = () => speak(`오늘의 레시피는 ${recipe.name}! 재료는 ${[
-    ...recipe.pictures.map(id => cardById(id).name),
-    ...(game.mode === 'easy' ? [] : recipe.calcs.map(c => c.text.replace('+', '더하기').replace(/−/g, '빼기'))),
-  ].join(', ')}`);
+  const sayRecipe = () => speak(recipeLine(game));
 
   const el = h('main', { class: 'screen' },
     h('div', { class: 'topbar' },
