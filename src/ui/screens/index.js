@@ -8,5 +8,6 @@ import * as maze from './maze.js';
 import * as quiz from './quiz.js';
 import * as lock from './lock.js';
 import * as success from './success.js';
+import * as print from './print.js';
 
-export const SCREENS = { home, setup, room, scan, find, collect, maze, quiz, lock, success };
+export const SCREENS = { home, setup, room, scan, find, collect, maze, quiz, lock, success, print };

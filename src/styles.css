@@ -170,3 +170,37 @@ h1, h2, .title { font-family: 'Jua', sans-serif; font-weight: 400; margin: 0; }
 .success-title { font-family: 'Jua', sans-serif; font-size: 32px; text-align: center; margin: 0; }
 .success-card { text-align: center; color: var(--ink); }
 .success-gift { font-family: 'Jua', sans-serif; font-size: 26px; margin: 8px 0 0; color: var(--santa); }
+
+/* print sheets */
+#app:has(.print-screen) { max-width: none; }
+.print-screen { padding: 12px; overflow-x: auto; }
+.print-bar { display: flex; align-items: center; gap: 10px; position: sticky; top: 0; background: var(--paper); padding: 6px 0; z-index: 2; }
+.print-bar .print-go { margin-left: auto; width: auto; min-height: 52px; padding: 0 18px; }
+.print-tip { margin: 6px 0 12px; }
+.sheet { width: 190mm; min-height: 277mm; margin: 0 auto 16px; background: #fff; color: var(--ink); padding: 0; box-shadow: 0 0 0 1px #ccc; overflow: hidden; }
+.sheet-head { padding: 2mm 2mm 3mm; }
+.sheet-head h2 { font-family: 'Jua', sans-serif; font-size: 18pt; margin: 0; }
+.sheet-head p { font-size: 10pt; margin: 1mm 0 0; }
+.sheet-grid { display: grid; grid-template-columns: repeat(3, 63mm); grid-auto-rows: 62mm; }
+.pcard { border: 1px dashed #777; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 3mm; break-inside: avoid; }
+.pcard-top { display: flex; align-items: center; gap: 3mm; height: 15mm; }
+.pcard-pic svg { width: 15mm; height: 15mm; }
+.pcard-num { font-family: 'Jua', sans-serif; font-size: 30pt; line-height: 1; }
+.pcard-qr { width: 30mm; height: 30mm; }
+.pcard-qr svg, .pcard-big-qr svg { width: 100%; height: 100%; display: block; }
+.pcard-name { font-family: 'Jua', sans-serif; font-size: 13pt; }
+.sheet-big { display: grid; grid-template-columns: repeat(2, 95mm); margin-top: 4mm; }
+.pcard-big { height: 100mm; gap: 2mm; }
+.pcard-big-head { font-family: 'Jua', sans-serif; font-size: 22pt; color: var(--santa); }
+.pcard-big-qr { width: 70mm; height: 70mm; }
+
+@page { size: A4; margin: 10mm; }
+@media print {
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  #app { max-width: none; margin: 0; }
+  .print-screen { padding: 0; overflow: visible; }
+  .sheet { margin: 0; box-shadow: none; page-break-after: always; break-after: page; }
+  .sheet:last-child { page-break-after: auto; break-after: auto; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
