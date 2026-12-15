@@ -17,7 +17,8 @@ if (synth()) synth().addEventListener?.('voiceschanged', findVoice);
 export function speak(text) {
   const s = synth();
   if (!s || !text) return;
-  s.cancel();
+  if (s.speaking || s.pending) s.cancel();
+  s.resume?.(); // 안드로이드 크롬이 멈춤 상태로 남는 경우
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'ko-KR';
   u.rate = 0.95;
@@ -34,6 +35,17 @@ export function unlockSpeech() {
   u.lang = 'ko-KR';
   u.volume = 0;
   s.speak(u);
+}
+
+/** 화면 어디든 처음 터치할 때 음성을 한 번 깨운다. */
+export function installSpeechUnlock(doc) {
+  const once = () => {
+    unlockSpeech();
+    doc.removeEventListener('pointerdown', once, true);
+    doc.removeEventListener('touchend', once, true);
+  };
+  doc.addEventListener('pointerdown', once, true);
+  doc.addEventListener('touchend', once, true);
 }
 
 /** 한국어 음성이 있는지. 목록을 아직 못 받았으면 있다고 본다. */
