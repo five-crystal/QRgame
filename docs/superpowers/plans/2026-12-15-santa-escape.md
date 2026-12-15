@@ -24,11 +24,11 @@
 
 ## Review Focus
 
-1. 스캐너가 같은 QR을 연달아 여러 번 인식한다 → 한 번만 처리하고, 이미 맞힌 카드는 "벌써 찾았어!"로 답하며 두 번 세지 않는다. (Task 4, Task 8)
-2. 게임 중 새로고침하거나 앱을 닫았다 연다 → 같은 단계, 같은 문제, 모은 숫자 그대로 이어진다. (Task 5)
-3. 부모 설정 없이(비번·공간 이름 없음) 게임을 시작하려 한다 → 시작하지 않고 "부모님 설정이 필요해요"를 띄운다. 비번이 숫자 3자리가 아니면 저장을 막는다. (Task 5, Task 7)
-4. 카메라 권한을 거부하거나 카메라가 없다 → 빈 화면 대신 이유와 "다시 시도" 버튼을 보여준다. (Task 8)
-5. "더해서 10이 되는 두 장" 문제에서 첫 장을 찍고 짝이 안 맞는 둘째 장을 찍는다 → "짝이 안 맞아, 다시!"를 보여주고 찍어둔 첫 장을 비운다. (Task 4)
+1. 스캐너가 같은 QR을 연달아 여러 번 인식한다 → 첫 인식에서 카메라를 멈추고 가운데 결과 창("성공했어!" + [다음 QR 찾기] / "다시 찾아봐!" + [다시 찍기])을 띄운다. 버튼을 누르기 전에는 더 인식하지 않는다. 이미 맞힌 카드를 다시 찍으면 "벌써 찾았어!"로 답하고 두 번 세지 않는다. (Task 4, Task 8)
+2. 게임 중 새로고침하거나 앱을 닫았다 연다 → 같은 단계, 같은 문제, 모은 숫자 그대로 이어진다. 화면을 당겨서 생기는 실수 새로고침은 `overscroll-behavior-y: none`으로 막는다. (Task 1, Task 5)
+3. 부모 설정 없이 게임을 시작한다 → 기본값(거실/주방/트리 밑, 비번 `000`, 기본 선물 문구)으로 바로 진행한다. 설정 화면에서 비번이 숫자 3자리가 아니거나 공간 이름이 비면 저장을 막는다. (Task 5, Task 7)
+4. QR 찍기 화면에 처음 들어오면 카메라 권한을 요청한다. 거부했거나 카메라가 없으면 빈 화면 대신 이유, 허용 방법, [다시 시도] 버튼을 보여준다. (Task 8)
+5. "더해서 10이 되는 두 장" 문제에서 첫 장을 찍고 짝이 안 맞는 둘째 장을 찍는다 → "다시 도전해봐!"를 보여주고 찍어둔 첫 장을 비운다. (Task 4)
 
 ---
 
@@ -123,7 +123,7 @@ describe('smoke', () => {
 
 - [ ] **Step 3: `index.html`, `src/main.js`, `src/styles.css` 작성**
 
-`index.html`은 `lang="ko"`, viewport meta, Google Fonts(Jua, Gowun Dodum) link, `<div id="app">`, `src/main.js` 모듈. `main.js`는 지금은 "산타의 선물 찾기" 제목만 그린다. `styles.css`에 Global Constraints의 색을 CSS 변수로 정의하고 `body { margin:0; background: var(--paper); font-family: 'Gowun Dodum', sans-serif; color: var(--ink) }`.
+`index.html`은 `lang="ko"`, viewport meta, Google Fonts(Jua, Gowun Dodum) link, `<div id="app">`, `src/main.js` 모듈. `main.js`는 지금은 "산타의 선물 찾기" 제목만 그린다. `styles.css`에 Global Constraints의 색을 CSS 변수로 정의하고 `body { margin:0; background: var(--paper); font-family: 'Gowun Dodum', sans-serif; color: var(--ink); overscroll-behavior-y: none }` (당겨서 새로고침 방지).
 
 - [ ] **Step 4: 테스트와 빌드 확인**
 
@@ -368,7 +368,7 @@ it('pair question: mismatched second card clears pending', () => {
   p = handleScan(g, settings, p, 'F09').progress;              // 1
   expect(p.pending).toBe('F09');
   const r = handleScan(g, settings, p, 'F04');                 // 1+6=7
-  expect(r.feedback.kind).toBe('wrong'); expect(r.progress.pending).toBeNull();
+  expect(r.feedback).toMatchObject({ kind: 'wrong', text: '다시 도전해봐!' }); expect(r.progress.pending).toBeNull();
   p = handleScan(g, settings, r.progress, 'F09').progress;
   const r2 = handleScan(g, settings, p, 'F03');                // 1+9=10
   expect(r2.progress.found.hard).toBe(true);
@@ -396,7 +396,7 @@ it('pair question: mismatched second card clears pending', () => {
 - Test: `tests/store.test.js`
 
 **Interfaces:**
-- Produces: `loadState(): { settings: Settings|null, game: Game|null, progress: Progress|null }`, `saveSettings(s)`, `saveGame(game, progress)`, `clearGame()`, `isSettingsComplete(s): boolean`, `validateCode(code: string): boolean`. 저장 키 `sgf1.settings`, `sgf1.game`, `sgf1.progress`.
+- Produces: `loadState(): { settings: Settings|null, game: Game|null, progress: Progress|null }`, `saveSettings(s)`, `saveGame(game, progress)`, `clearGame()`, `DEFAULT_SETTINGS`, `effectiveSettings(saved: Settings|null): Settings`(빈 항목은 기본값으로 채움), `isSettingsValid(s): boolean`(저장 전 검사), `validateCode(code: string): boolean`. `DEFAULT_SETTINGS = { rooms: [{ name: '거실', icon: 'sofa' }, { name: '주방', icon: 'pot' }, { name: '트리 밑', icon: 'tree' }], code: '000', giftPlace: '엄마 아빠에게 물어봐! 산타 할아버지가 알려주셨대' }`. 저장 키 `sgf1.settings`, `sgf1.game`, `sgf1.progress`.
 
 - [ ] **Step 1: 테스트 작성**
 
@@ -414,10 +414,13 @@ it('validateCode accepts exactly three digits', () => {
   expect(validateCode('352')).toBe(true);
   ['35', '3521', 'abc', ''].forEach(c => expect(validateCode(c)).toBe(false));
 });
-it('settings incomplete without code or room names', () => {
-  expect(isSettingsComplete(null)).toBe(false);
-  expect(isSettingsComplete({ ...settings, rooms: [{ name: '' }, { name: '주방' }, { name: '트리' }] })).toBe(false);
-  expect(isSettingsComplete(settings)).toBe(true);
+it('no saved settings means defaults', () => {
+  expect(effectiveSettings(null)).toEqual(DEFAULT_SETTINGS);
+  expect(effectiveSettings({ ...settings, giftPlace: '' }).giftPlace).toBe(DEFAULT_SETTINGS.giftPlace);
+});
+it('settings with an empty room name are not valid to save', () => {
+  expect(isSettingsValid({ ...settings, rooms: [{ name: '' }, { name: '주방' }, { name: '트리' }] })).toBe(false);
+  expect(isSettingsValid(settings)).toBe(true);
 });
 ```
 
@@ -476,15 +479,15 @@ it('same seed gives same maze', () => { expect(generateMaze(7, 5)).toEqual(gener
   - `icon(name): string` (SVG 문자열; 공간 아이콘 8개 + `speaker`, `lock`, `arrowN/E/S/W`, `check`, `back`)
 
 화면 사양:
-- **home**: 시안 1번. 버튼 [함께 하기](크게) / [쉬운 버전] / [어려운 버전], 오른쪽 위 자물쇠 버튼. 모드 버튼 → 설정이 완전하지 않으면 "부모님 설정이 필요해요" 안내만 하고 시작하지 않는다. 완전하면 `createGame(mode)`, `initialProgress()`, 저장, `room` 화면으로 가서 "시작 QR을 찾아 찍어!"(시작 QR 위치는 부모 자유라 공간 이름 없이). 진행 중인 판이 있으면 [이어서 하기] 버튼을 위에 보인다. 첫 버튼 터치에서 `unlockSpeech()`.
+- **home**: 시안 1번. 버튼 [함께 하기](크게) / [쉬운 버전] / [어려운 버전], 오른쪽 위 자물쇠 버튼. 모드 버튼 → 설정은 `effectiveSettings(saved)`로 읽어서(없으면 기본값) `createGame(mode)`, `initialProgress()`, 저장, `room` 화면으로 가서 "시작 QR을 찾아 찍어!"(시작 QR 위치는 부모 자유라 공간 이름 없이). 진행 중인 판이 있으면 [이어서 하기] 버튼을 위에 보인다. 첫 버튼 터치에서 `unlockSpeech()`.
 - **자물쇠 버튼**: pointerdown 후 2000ms 유지해야 setup으로 간다. 짧게 떼면 아무 일 없음.
-- **setup**: 시안 "부모님 설정". 공간 3개(이름 입력 + 아이콘 8개 중 선택), 비밀번호(숫자 3자리, `validateCode` 실패 시 저장 버튼 비활성 + "숫자 3자리를 넣어 주세요"), 선물 위치, [새 게임 만들기](현재 판 초기화 확인창 후 `clearGame`), [QR 카드 인쇄하기](print 화면), 한국어 음성이 없으면 경고 문구.
+- **setup**: 시안 "부모님 설정". 공간 3개(이름 입력 + 아이콘 8개 중 선택), 비밀번호(처음 값 `000`, 숫자 3자리, `validateCode` 실패 시 저장 버튼 비활성 + "숫자 3자리를 넣어 주세요"), 선물 위치, [새 게임 만들기](현재 판 초기화 확인창 후 `clearGame`), [QR 카드 인쇄하기](print 화면), 한국어 음성이 없으면 경고 문구.
 
 - [ ] **Step 1: 테스트 작성**
 
 ```js
 // jsdom: vi.useFakeTimers()
-it('mode button without settings shows setup-needed message and does not start', () => { /* localStorage 비움 → 함께 하기 클릭 → 화면에 '부모님 설정이 필요해요', loadState().game === null */ });
+it('mode button without settings starts with defaults', () => { /* localStorage 비움 → 함께 하기 클릭 → loadState().game.mode === 'together', 다음 화면 room */ });
 it('lock button opens setup only after a 2 s hold', () => { /* pointerdown → 1500ms → pointerup → 화면 home 그대로; pointerdown → 2000ms → setup */ });
 it('setup refuses to save a 2-digit code', () => { /* '35' 입력 → 저장 버튼 disabled */ });
 it('with saved progress, home shows a continue button', () => { /* saveGame 후 render → '이어서 하기' 존재 */ });
@@ -511,7 +514,7 @@ it('with saved progress, home shows a continue button', () => { /* saveGame 후 
   - `createScanGate(handler, { cooldownMs = 2500 }): (text) => void` — 같은 문자열이 cooldown 안에 다시 오면 무시한다.
   - `showFeedback(app, feedback)`: 정답 계열은 초록 큰 글씨 + correct 소리, 오답 계열은 빨강 + wrong 소리, 음성으로 text를 읽는다. `stageClear`면 다음 화면(공간 이동이 있으면 room, 공간B 안에서는 maze)으로 이동하는 버튼을 띄운다.
 - **room**: 시안 2번. 공간 아이콘, 공간 이름(큰 글씨), "○○로 가서 숨어 있는 QR 카드를 찾아봐!", 다시 듣기, [찾았어! QR 찍기]. 위에 단계 진행 점.
-- **scan**: 시안 3번. 카메라 영상 + 노란 네모. 인식 → gate → `decodePayload` → `handleScan` → 저장 → `showFeedback` → 현재 단계 화면(find/collect)으로 돌아간다. 카메라 실패 시 이유별 문구("카메라를 허용해 주세요" / "카메라를 찾을 수 없어요")와 [다시 시도] 버튼. `restartPrompt`면 [이어서 하기]/[처음부터] 선택창.
+- **scan**: 시안 3번. 화면에 들어오면 `startScanner`로 카메라 권한을 요청한다. 카메라 영상 + 노란 네모. 인식 → gate → `decodePayload` → `handleScan` → 저장 → **즉시 스캐너 `stop()`** → 화면 가운데 결과 창: 정답 계열이면 "성공했어!" + 피드백 문구 + [다음 QR 찾기](누르면 현재 단계 화면 find/collect로, 단계 통과면 다음 공간 안내로), 오답 계열이면 피드백 문구 + [다시 찍기](누르면 스캐너 다시 시작). 결과 창이 떠 있는 동안에는 인식하지 않는다. 카메라 실패 시 이유별 문구("카메라를 허용해 주세요" + 브라우저 설정에서 허용하는 방법 한 줄 / "카메라를 찾을 수 없어요")와 [다시 시도] 버튼. `restartPrompt`면 [이어서 하기]/[처음부터] 선택창.
 
 - [ ] **Step 1: 테스트 작성**
 
@@ -520,6 +523,10 @@ it('scan gate ignores the same QR within 2.5 s', () => {
   vi.useFakeTimers(); const seen = []; const gate = createScanGate(t => seen.push(t));
   gate('SGF1:F02'); gate('SGF1:F02'); vi.advanceTimersByTime(2600); gate('SGF1:F02');
   expect(seen).toEqual(['SGF1:F02', 'SGF1:F02']);
+});
+it('after one successful scan the camera stops and a center result panel waits for the button', async () => {
+  /* startScanner mock: onText를 테스트가 직접 호출. S00 인식 → stop 호출됨, '성공했어!'와 '다음 QR 찾기' 버튼 보임,
+     onText('SGF1:S00') 한 번 더 → handleScan 추가 호출 없음. 오답(F01, find 단계) → '다시 찍기' 버튼 → 누르면 startScanner 재호출 */
 });
 it('scan screen shows retry when camera is denied', async () => {
   /* vi.mock('../src/qr/scanner.js') → startScanner가 ScannerError('denied') reject → 화면에 '카메라를 허용해 주세요'와 '다시 시도' 버튼 */
