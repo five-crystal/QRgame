@@ -115,3 +115,21 @@ h1, h2, .title { font-family: 'Jua', sans-serif; font-weight: 400; margin: 0; }
 .result-title.bad { color: var(--no-ink); }
 .result-text { margin: 0 0 4px; font-size: 18px; line-height: 1.45; word-break: keep-all; }
 .result-panel .btn-ghost { border-color: var(--ink) !important; color: var(--ink) !important; }
+
+/* find & collect */
+.center { text-align: center; }
+.q-list, .recipe { display: flex; flex-direction: column; gap: 12px; }
+.q-row { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+.q-row.row-done .q-text { color: var(--pine); text-decoration: line-through 3px; text-decoration-color: var(--gold); }
+.q-text { flex: 1; font-family: 'Jua', sans-serif; font-size: 20px; line-height: 1.35; }
+.q-text.big { font-size: 22px; }
+.q-pending { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 16px; color: var(--santa); }
+.q-num { font-family: 'Jua', sans-serif; font-size: 15px; border: 2.5px solid var(--ink); border-radius: 8px; padding: 2px 6px; background: var(--gold); }
+.q-ear { display: inline-flex; }
+.q-sep { border: 0; border-top: 2px dashed var(--ink); opacity: .35; margin: 2px 0; width: 100%; }
+.check { width: 32px; height: 32px; flex: none; border: 3px solid var(--ink); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: transparent; background: var(--card); }
+.check.on { background: var(--pine); color: #fff; }
+.swatch { width: 34px; height: 34px; flex: none; border: 3px solid var(--ink); border-radius: 10px; }
+.counter { font-family: 'Jua', sans-serif; font-size: 22px; background: var(--gold); border: 3px solid var(--ink); border-radius: 999px; padding: 2px 14px; }
+.recipe-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.recipe-name { font-family: 'Jua', sans-serif; font-size: 22px; margin: 0; color: var(--santa); }
