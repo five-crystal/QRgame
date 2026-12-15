@@ -1,4 +1,5 @@
 :root {
+  color-scheme: only light;
   --paper: #F4EEE2;
   --card: #FFFDF7;
   --ink: #2A2522;
@@ -218,3 +219,6 @@ label.btn { display: flex; align-items: center; justify-content: center; cursor:
 .voice-row.has { border-color: var(--pine); box-shadow: inset 6px 0 0 var(--pine); }
 .voice-no { font-family: 'Jua', sans-serif; font-size: 18px; min-width: 28px; }
 .voice-text { flex: 1; line-height: 1.45; }
+/* 강제 다크 모드에서도 인쇄 카드는 흰 바탕에 검정 QR */
+.sheet, .pcard { background: #fff !important; color: #2A2522 !important; }
+.qr-slot svg { filter: none !important; }

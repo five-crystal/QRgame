@@ -39,7 +39,7 @@ function bigCard(id) {
 async function fillQrs(root) {
   const QRCode = (await import('qrcode')).default;
   await Promise.all([...root.querySelectorAll('.qr-slot')].map(async slot => {
-    slot.innerHTML = await QRCode.toString(slot.dataset.text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
+    slot.innerHTML = await QRCode.toString(slot.dataset.text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } });
   }));
 }
 
