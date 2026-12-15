@@ -6,8 +6,6 @@ import { initialProgress } from '../../game/flow.js';
 import { unlockSpeech } from '../../audio/speech.js';
 import { screenForStage } from '../stageScreen.js';
 
-const HOLD_MS = 2000;
-
 export function render(app) {
   const { game, progress } = app.state;
   const canContinue = game && progress && progress.stage !== 'done';
@@ -19,17 +17,13 @@ export function render(app) {
     app.go('room');
   };
 
-  let holdTimer = null;
-  const cancelHold = () => { clearTimeout(holdTimer); holdTimer = null; };
-  const lockBtn = h('button', {
-    class: 'icon-btn', type: 'button', 'aria-label': '부모님 설정 (길게 누르기)', html: icon('lock', 20),
-    onPointerdown: () => { cancelHold(); holdTimer = setTimeout(() => { holdTimer = null; app.go('setup'); }, HOLD_MS); },
-    onPointerup: cancelHold, onPointerleave: cancelHold, onPointercancel: cancelHold,
-    onContextmenu: e => e.preventDefault(),
+  const settingsBtn = h('button', {
+    class: 'icon-btn', type: 'button', 'aria-label': '부모님 설정', html: icon('gear', 22),
+    onClick: () => app.go('setup'),
   });
 
   const el = h('main', { class: 'screen home' },
-    h('div', { class: 'topbar' }, h('span', { class: 'muted small' }, '12월 25일 아침'), lockBtn),
+    h('div', { class: 'topbar' }, h('span', { class: 'muted small' }, '12월 25일 아침'), settingsBtn),
     h('div', { class: 'home-hero' },
       h('div', { html: giftArt(148) }),
       h('h1', { class: 'home-title' }, '산타의', h('br'), '선물 찾기'),
@@ -52,6 +46,5 @@ export function render(app) {
           h('span', { class: 'btn-mode-title' }, '어려운 버전'), h('span', { class: 'muted small' }, '8세 이상 · 글자와 숫자'))),
     ),
   );
-  el.cleanup = cancelHold;
   return el;
 }

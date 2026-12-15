@@ -31,17 +31,18 @@ it('easy and hard buttons start those modes', () => {
   start(); button('어려운 버전').click();
   expect(loadState().game.mode).toBe('hard');
 });
-it('lock button opens setup only after a 2 s hold', () => {
+it('settings icon in the corner opens setup with one tap', () => {
   const app = start();
-  const lock = root.querySelector('[aria-label="부모님 설정 (길게 누르기)"]');
-  lock.dispatchEvent(new Event('pointerdown'));
-  vi.advanceTimersByTime(1500);
-  lock.dispatchEvent(new Event('pointerup'));
-  vi.advanceTimersByTime(1000);
-  expect(app.screen).toBe('home');
-  lock.dispatchEvent(new Event('pointerdown'));
-  vi.advanceTimersByTime(2000);
+  root.querySelector('[aria-label="부모님 설정"]').click();
   expect(app.screen).toBe('setup');
+});
+it('setup has a print icon button at the top', () => {
+  const app = start();
+  app.go('setup');
+  const print = root.querySelector('.topbar [aria-label="QR 카드 인쇄"]');
+  expect(print.querySelector('svg')).not.toBeNull();
+  print.click();
+  expect(root.textContent).toBe('stub:print');
 });
 it('with saved progress, home shows a continue button', () => {
   saveGame({ mode: 'together', easyFind: 'E01', hardFind: 'H02', recipe: 'R01', proverb: 'P01', mazeSize: 7, mazeSeed: 1 },

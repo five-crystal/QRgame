@@ -45,7 +45,9 @@ export function render(app) {
 
   const el = h('main', { class: 'screen setup' },
     h('div', { class: 'stack-4' },
-      h('h1', { class: 'title-l pine' }, '게임 준비하기'),
+      h('div', { class: 'topbar' },
+        h('h1', { class: 'title-l pine' }, '게임 준비하기'),
+        h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'QR 카드 인쇄', title: 'QR 카드 인쇄', html: icon('print', 22), onClick: () => app.go('print') })),
       h('span', { class: 'muted small' }, '아이들 몰래 채워 주세요. 비워 두면 기본값으로 진행해요.')),
     !hasKoreanVoice() && h('p', { class: 'warn' }, '이 폰에는 한국어 음성이 없어서 소리 안내가 나오지 않아요. 글자로만 진행돼요.'),
     h('section', { class: 'stack-10' },
