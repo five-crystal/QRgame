@@ -1,0 +1,35 @@
+{
+  "name": "qrgame",
+  "version": "1.0.0",
+  "description": "산타의 선물 찾기 - 집에서 하는 QR 방탈출",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/five-crystal/qrgame.git"
+  },
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/five-crystal/qrgame/issues"
+  },
+  "homepage": "https://github.com/five-crystal/qrgame#readme",
+  "devDependencies": {
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "jsdom": "^31.3.0",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "qr-scanner": "^1.4.2",
+    "qrcode": "^1.5.4"
+  },
+  "private": true,
+  "type": "module"
+}

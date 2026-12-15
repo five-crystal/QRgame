@@ -1,0 +1,25 @@
+:root {
+  --paper: #F4EEE2;
+  --card: #FFFDF7;
+  --ink: #2A2522;
+  --muted: #5C534B;
+  --pine: #1F4D3A;
+  --santa: #C8432F;
+  --gold: #F2C14E;
+  --ok-bg: #DCEBDD;
+  --no-bg: #F3D9D3;
+  --no-ink: #A8382A;
+  --line: 3px solid var(--ink);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  font-family: 'Gowun Dodum', sans-serif;
+  color: var(--ink);
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, .title { font-family: 'Jua', sans-serif; font-weight: 400; margin: 0; }
+#app { max-width: 480px; margin: 0 auto; min-height: 100%; }
