@@ -85,3 +85,33 @@ h1, h2, .title { font-family: 'Jua', sans-serif; font-weight: 400; margin: 0; }
 .field-error { margin: 0; min-height: 20px; color: var(--no-ink); font-size: 14px; }
 .warn { margin: 0; padding: 10px 12px; border: 2px solid var(--santa); border-radius: 12px; color: var(--no-ink); font-size: 14px; }
 .actions { margin-top: 8px; }
+
+/* ---------- 공간 안내 ---------- */
+.dots { display: flex; gap: 8px; }
+.dot { width: 22px; height: 10px; border-radius: 5px; border: 2px solid var(--ink); }
+.dot.done { background: var(--pine); border-color: var(--pine); }
+.dot.now { background: var(--santa); }
+.room-card { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; border-radius: 24px; padding: 28px 20px; text-align: center; }
+.room-name { font-size: 52px; color: var(--santa); line-height: 1.1; word-break: keep-all; }
+.room-msg { margin: 0; font-size: 18px; line-height: 1.5; word-break: keep-all; }
+.listen { width: auto; padding: 0 20px; border-radius: 26px; }
+
+/* ---------- QR 찍기 ---------- */
+.topbar-title.light { color: var(--card); }
+.scan-box { position: relative; flex: 1; min-height: 360px; border-radius: 24px; overflow: hidden; background: #3A332E; }
+.scan-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scan-frame { position: absolute; left: 50%; top: 50%; width: 240px; height: 240px; transform: translate(-50%, -50%); pointer-events: none; }
+.scan-frame span { position: absolute; width: 52px; height: 52px; border: 0 solid var(--gold); }
+.scan-frame span:nth-child(1) { left: 0; top: 0; border-left-width: 6px; border-top-width: 6px; border-top-left-radius: 18px; }
+.scan-frame span:nth-child(2) { right: 0; top: 0; border-right-width: 6px; border-top-width: 6px; border-top-right-radius: 18px; }
+.scan-frame span:nth-child(3) { left: 0; bottom: 0; border-left-width: 6px; border-bottom-width: 6px; border-bottom-left-radius: 18px; }
+.scan-frame span:nth-child(4) { right: 0; bottom: 0; border-right-width: 6px; border-bottom-width: 6px; border-bottom-right-radius: 18px; }
+.scan-hint { margin: 0; text-align: center; font-size: 18px; }
+.scan-overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(42, 37, 34, .55); }
+.scan-overlay.open { display: flex; }
+.result-panel { width: 100%; max-width: 340px; background: var(--card); color: var(--ink); border: var(--line); border-radius: 22px; box-shadow: 0 6px 0 var(--ink); padding: 22px 18px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+.result-title { font-size: 32px; }
+.result-title.good { color: var(--pine); }
+.result-title.bad { color: var(--no-ink); }
+.result-text { margin: 0 0 4px; font-size: 18px; line-height: 1.45; word-break: keep-all; }
+.result-panel .btn-ghost { border-color: var(--ink) !important; color: var(--ink) !important; }
