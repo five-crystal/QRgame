@@ -13,6 +13,7 @@ export const LOCK_LINE = '모은 숫자로 진짜 자물쇠를 열어 봐. 열�
 const SAY = {
   started: '성공했어! 게임 시작!',
   good: '성공했어!',
+  harder: '성공했어! 이번엔 좀 어려운 문제야!',
   digit: '성공했어! 자물쇠 숫자를 하나 얻었어!',
   pair: '한 장 더! 더해서 10이 되는 짝을 찾아봐',
   wrong: '그 카드는 아니야, 다시 찾아봐!',
@@ -67,7 +68,7 @@ export function spokenText(feedback) {
     case 'started': return SAY.started;
     case 'stageClear': return SAY.digit;
     case 'success': return SAY.good;
-    case 'ok': return text.startsWith('한 장 더') ? SAY.pair : SAY.good;
+    case 'ok': return text.startsWith('한 장 더') ? SAY.pair : text === '이번엔 좀 어려운 문제야!' ? SAY.harder : SAY.good;
     case 'wrong': return text === SAY.retry ? SAY.retry : text === SAY.think ? SAY.think : SAY.wrong;
     case 'already': return SAY.already;
     case 'wrongRoom': return text.includes('시작 QR') ? SAY.startFirst : SAY.otherRoom;
@@ -91,7 +92,7 @@ export function voiceLines(game, settings) {
     quizLine(game),
     LOCK_LINE,
     successLine(game, settings),
-    SAY.started, SAY.good, SAY.digit, SAY.pair, SAY.wrong, SAY.retry, SAY.think, SAY.already,
+    SAY.started, SAY.good, SAY.harder, SAY.digit, SAY.pair, SAY.wrong, SAY.retry, SAY.think, SAY.already,
   ].filter(Boolean);
   const extra = [SAY.startFirst, SAY.otherRoom, SAY.notYet, SAY.notOurs, SAY.restart];
   return [...core.map(text => ({ text, core: true })), ...extra.map(text => ({ text, core: false }))]

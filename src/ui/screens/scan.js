@@ -2,7 +2,7 @@ import { h } from '../dom.js';
 import { icon } from '../art/icons.js';
 import { startScanner, createScanGate } from '../../qr/scanner.js';
 import { decodePayload } from '../../game/payload.js';
-import { handleScan, initialProgress, currentRoom } from '../../game/flow.js';
+import { handleScan, initialProgress, currentRoom, HARDER } from '../../game/flow.js';
 import { announce, isPositive } from '../feedback.js';
 import { screenForStage } from '../stageScreen.js';
 
@@ -98,7 +98,7 @@ export function render(app) {
       h('p', { class: 'result-text' }, r.feedback.text),
       good || already
         ? h('button', { class: 'btn btn-santa', type: 'button', onClick: () => app.go(nextScreen(r.feedback, r.progress)) },
-          r.feedback.kind === 'success' ? '선물 확인하기' : '다음 QR 찾기')
+          r.feedback.kind === 'success' ? '선물 확인하기' : r.feedback.text === HARDER ? '어려운 문제 보기' : '다음 QR 찾기')
         : h('button', { class: 'btn btn-primary', type: 'button', onClick: () => begin() }, '다시 찍기'),
       !good && h('button', { class: 'btn btn-ghost', type: 'button', onClick: () => app.go(screenForStage(r.progress.stage)) }, '문제 다시 보기'),
     ]);

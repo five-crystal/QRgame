@@ -223,3 +223,4 @@ label.btn { display: flex; align-items: center; justify-content: center; cursor:
 .sheet, .pcard { background: #fff !important; color: #2A2522 !important; }
 .qr-slot svg { filter: none !important; }
 .error-detail { font-size: 12px; color: #6b625b; word-break: break-all; margin: 0; }
+.find-label { font-family: 'Jua', sans-serif; font-size: 22px; margin: 0; color: var(--santa); }

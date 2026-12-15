@@ -5,6 +5,8 @@ const settings = { rooms: [{ name: '거실', icon: 'sofa' }, { name: '주방', i
 const game = { mode: 'together', easyFind: 'E02', hardFind: 'H02', recipe: 'R01', proverb: 'P01', mazeSize: 7, mazeSeed: 1 };
 
 const started = (g = game) => handleScan(g, settings, initialProgress(), 'S00').progress;
+// 함께 하기는 쉬운 문제를 먼저 풀어야 어려운 문제로 넘어간다.
+const easyDone = (g = game) => ({ ...started(g), found: { easy: true, hard: false } });
 function scanAll(g, p, ids) {
   let r = { progress: p };
   for (const id of ids) r = handleScan(g, settings, r.progress, id);
@@ -77,7 +79,7 @@ describe('find', () => {
   });
   it('pair question: mismatched second card clears pending', () => {
     const g = { ...game, easyFind: 'E06', hardFind: 'H11' };
-    let p = handleScan(g, settings, started(g), 'F09').progress;
+    let p = handleScan(g, settings, easyDone(g), 'F09').progress;
     expect(p.pending).toBe('F09');
     const r = handleScan(g, settings, p, 'F04');
     expect(r.feedback).toMatchObject({ kind: 'wrong', text: '다시 도전해봐!' });
@@ -89,15 +91,33 @@ describe('find', () => {
   });
   it('pair question: scanning the pending card again says already', () => {
     const g = { ...game, easyFind: 'E06', hardFind: 'H11' };
-    const p = handleScan(g, settings, started(g), 'F09').progress;
+    const p = handleScan(g, settings, easyDone(g), 'F09').progress;
     const r = handleScan(g, settings, p, 'F09');
     expect(r.feedback.kind).toBe('already');
     expect(r.progress).toEqual(p);
   });
   it('pair question: a card in no pair is wrong', () => {
     const g = { ...game, easyFind: 'E06', hardFind: 'H11' };
-    const r = handleScan(g, settings, started(g), 'F07');
+    const r = handleScan(g, settings, easyDone(g), 'F07');
     expect(r.feedback.kind).toBe('wrong');
+  });
+});
+
+describe('together mode asks the easy question first, then the hard one', () => {
+  it('finding the easy answer announces the harder question', () => {
+    const r = handleScan(game, settings, started(), 'F02');
+    expect(r.feedback).toMatchObject({ kind: 'ok', text: '이번엔 좀 어려운 문제야!' });
+    expect(r.progress.found).toEqual({ easy: true, hard: false });
+  });
+  it('the hard answer before the easy one is not counted yet', () => {
+    const p = started();
+    const r = handleScan(game, settings, p, 'F09');
+    expect(r.feedback.kind).toBe('wrong');
+    expect(r.progress).toEqual(p);
+  });
+  it('the hard answer after the easy one clears the stage', () => {
+    const r = handleScan(game, settings, easyDone(), 'F09');
+    expect(r.feedback.kind).toBe('stageClear');
   });
 });
 

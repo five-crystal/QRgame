@@ -57,3 +57,8 @@ it('special cards map to rooms', () => {
   expect(roomOfCard('X01')).toBeNull();
   expect(ROOM_ICONS).toEqual(['sofa', 'pot', 'bed', 'door', 'tree', 'wave', 'star', 'box']);
 });
+
+it('the yellow-sum question says to add first, so kids do not scan the yellow cards', async () => {
+  const { HARD_FIND } = await import('../src/data/findQuestions.js');
+  expect(HARD_FIND.find(q => q.id === 'H07').prompt).toBe('노란 과일 카드 두 장의 숫자를 더해 봐! 그 답이 적힌 카드를 찾아 찍어!');
+});

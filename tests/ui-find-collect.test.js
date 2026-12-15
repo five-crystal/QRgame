@@ -20,11 +20,20 @@ const rows = () => [...root.querySelectorAll('[data-row]')];
 
 beforeEach(() => localStorage.clear());
 
-it('find in together mode shows both questions', () => {
+it('find in together mode shows only the easy question first', () => {
   open('find', base, { stage: 'find' });
-  expect(rows()).toHaveLength(2);
+  expect(rows()).toHaveLength(1);
   expect(root.textContent).toContain('노란 과일');
+  expect(root.textContent).not.toContain('가장 작은 숫자');
+  expect(root.textContent).toContain('1 / 2');
+});
+it('find in together mode shows only the hard question after the easy one', () => {
+  open('find', base, { stage: 'find', found: { easy: true, hard: false } });
+  expect(rows()).toHaveLength(1);
   expect(root.textContent).toContain('가장 작은 숫자');
+  expect(root.textContent).not.toContain('노란 과일');
+  expect(root.textContent).toContain('2 / 2');
+  expect(root.textContent).toContain('어려운 문제');
 });
 it('find in easy mode shows only the easy question', () => {
   open('find', { ...base, mode: 'easy', hardFind: null }, { stage: 'find' });
@@ -32,12 +41,14 @@ it('find in easy mode shows only the easy question', () => {
   expect(root.textContent).not.toContain('가장 작은 숫자');
 });
 it('find marks found rows', () => {
-  open('find', base, { stage: 'find', found: { easy: true, hard: false } });
+  open('find', { ...base, mode: 'easy', hardFind: null }, { stage: 'find', found: { easy: true, hard: false } });
   expect(rows()[0].classList.contains('row-done')).toBe(true);
-  expect(rows()[1].classList.contains('row-done')).toBe(false);
+  open('find', base, { stage: 'find', found: { easy: true, hard: false } });
+  expect(rows()[0].dataset.row).toBe('hard');
+  expect(rows()[0].classList.contains('row-done')).toBe(false);
 });
 it('find pair question shows the pending card', () => {
-  open('find', { ...base, easyFind: 'E06', hardFind: 'H11' }, { stage: 'find', pending: 'F09' });
+  open('find', { ...base, easyFind: 'E06', hardFind: 'H11' }, { stage: 'find', pending: 'F09', found: { easy: true, hard: false } });
   expect(root.textContent).toContain('키위');
   expect(root.textContent).toContain('한 장 더');
 });

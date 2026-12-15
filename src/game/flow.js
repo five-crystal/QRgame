@@ -9,6 +9,8 @@ const hardById = new Map(HARD_FIND.map(q => [q.id, q]));
 const recipeById = new Map(RECIPES.map(r => [r.id, r]));
 const proverbById = new Map(PROVERBS.map(p => [p.id, p]));
 
+export const HARDER = '이번엔 좀 어려운 문제야!';
+
 const ROOM_OF_STAGE = { find: 0, collect: 1, maze: 1, quiz: 1, lock: 2 };
 
 export function initialProgress() {
@@ -83,8 +85,11 @@ function judgeFind(game, settings, progress, id) {
 
   if (easyQ && easyQ.answers.includes(id)) {
     if (progress.found.easy) return result(progress, 'already', '벌써 찾았어!');
-    return afterFind(game, settings, { ...progress, found: { ...progress.found, easy: true } }, `${name} 찾았다!`);
+    const okText = hardQ ? HARDER : `${name} 찾았다!`;
+    return afterFind(game, settings, { ...progress, found: { ...progress.found, easy: true } }, okText);
   }
+  // 함께 하기는 쉬운 문제를 먼저 푼다. 그 전에는 어려운 문제의 답도 세지 않는다.
+  if (easyQ && !progress.found.easy) return result(progress, 'wrong', '그 카드는 아니야, 다시 찾아봐!');
 
   if (hardQ?.answers) {
     if (!hardQ.answers.includes(id)) return result(progress, 'wrong', '그 카드는 아니야, 다시 찾아봐!');

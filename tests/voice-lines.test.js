@@ -13,14 +13,14 @@ it('core lines come first, numbered from 1, with the day-of texts filled in', ()
   expect(texts.some(t => t.includes('산타 쿠키'))).toBe(true);
   expect(texts.some(t => t.includes('가는 말이 고와야'))).toBe(true);
   expect(texts.some(t => t.includes(DEFAULT_SETTINGS.giftPlace))).toBe(true);
-  expect(lines.filter(l => l.core)).toHaveLength(18);
+  expect(lines.filter(l => l.core)).toHaveLength(19);
   expect(new Set(texts).size).toBe(texts.length);
   lines.forEach((l, i) => expect(l.no).toBe(i + 1));
 });
 it('every spoken feedback is one of the listed lines', () => {
   const texts = new Set(voiceLines(game, DEFAULT_SETTINGS).map(l => l.text));
   const samples = [
-    { kind: 'started', text: '게임 시작!' }, { kind: 'ok', text: '사과 찾았다!' }, { kind: 'ok', text: '우유 담았어!' },
+    { kind: 'started', text: '게임 시작!' }, { kind: 'ok', text: '사과 찾았다!' }, { kind: 'ok', text: '이번엔 좀 어려운 문제야!' }, { kind: 'ok', text: '우유 담았어!' },
     { kind: 'ok', text: '한 장 더! 더해서 10이 되는 짝을 찾아봐' }, { kind: 'ok', text: '미로 통과! 이제 문제야' },
     { kind: 'stageClear', text: '자물쇠 숫자 [3] 획득!' }, { kind: 'wrong', text: '그 카드는 아니야, 다시 찾아봐!' },
     { kind: 'wrong', text: '달걀 2개는 레시피에 없어!' }, { kind: 'wrong', text: '다시 도전해봐!' }, { kind: 'wrong', text: '다시 생각해 봐!' },
@@ -43,4 +43,7 @@ it('file names map to line numbers', () => {
 it('the proverb line reads the blank as 뭐뭐 so it sounds natural', () => {
   const lines = voiceLines({ ...game, proverb: 'P02' }, DEFAULT_SETTINGS).map(l => l.text);
   expect(lines).toContain('빈칸에 들어갈 말을 골라 봐! 낮말은 뭐뭐가 듣고 밤말은 쥐가 듣는다');
+});
+it('the harder-question line is spoken as its own line', () => {
+  expect(spokenText({ kind: 'ok', text: '이번엔 좀 어려운 문제야!' })).toBe('성공했어! 이번엔 좀 어려운 문제야!');
 });

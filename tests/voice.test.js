@@ -29,7 +29,7 @@ it('voice screen prepares a together game once and lists every line', () => {
   open('voice');
   const saved = loadState().prepared;
   expect(saved.mode).toBe('together');
-  expect(root.querySelectorAll('[data-line]')).toHaveLength(23);
+  expect(root.querySelectorAll('[data-line]')).toHaveLength(24);
   expect(root.textContent).toContain(START_LINE);
   expect(root.querySelector('input[type=file]')).not.toBeNull();
   open('voice');
