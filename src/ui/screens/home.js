@@ -4,6 +4,7 @@ import { createGame } from '../../game/newGame.js';
 import { loadState } from '../../state/store.js';
 import { initialProgress } from '../../game/flow.js';
 import { unlockSpeech } from '../../audio/speech.js';
+import { isMusicOn, setMusicOn, startMusic } from '../../audio/music.js';
 import { screenForStage } from '../stageScreen.js';
 
 export function render(app) {
@@ -22,8 +23,21 @@ export function render(app) {
     onClick: () => app.go('setup'),
   });
 
+  const musicLabel = () => (isMusicOn() ? '배경음악 끄기' : '배경음악 켜기');
+  const musicBtn = h('button', {
+    class: 'icon-btn', type: 'button', 'data-music': '', 'aria-label': musicLabel(),
+    html: icon(isMusicOn() ? 'music' : 'musicOff', 22),
+    onClick: () => {
+      const on = !isMusicOn();
+      setMusicOn(on);
+      if (on) startMusic();
+      musicBtn.setAttribute('aria-label', musicLabel());
+      musicBtn.innerHTML = icon(on ? 'music' : 'musicOff', 22);
+    },
+  });
+
   const el = h('main', { class: 'screen home' },
-    h('div', { class: 'topbar' }, h('span', { class: 'muted small' }, '12월 25일 아침'), settingsBtn),
+    h('div', { class: 'topbar' }, h('span', { class: 'muted small' }, '12월 25일 아침'), h('div', { class: 'top-icons' }, musicBtn, settingsBtn)),
     h('div', { class: 'home-hero' },
       h('div', { html: giftArt(148) }),
       h('h1', { class: 'home-title' }, '산타의', h('br'), '선물 찾기'),

@@ -1,3 +1,5 @@
+import { duckMusic } from './music.js';
+
 let koVoice = null;
 
 function synth() {
@@ -44,7 +46,9 @@ export function speak(text) {
   if (clip && el) {
     if (s && (s.speaking || s.pending)) s.cancel();
     el.src = clip;
-    el.play()?.catch?.(() => {});
+    duckMusic(true);
+    el.onended = el.onerror = () => duckMusic(false);
+    el.play()?.catch?.(() => duckMusic(false));
     return;
   }
   if (!s) return;
@@ -55,6 +59,8 @@ export function speak(text) {
   u.rate = 0.95;
   const v = findVoice();
   if (v) u.voice = v;
+  u.onend = u.onerror = () => duckMusic(false);
+  duckMusic(true);
   s.speak(u);
 }
 
@@ -65,6 +71,8 @@ export function unlockSpeech() {
   const u = new SpeechSynthesisUtterance(' ');
   u.lang = 'ko-KR';
   u.volume = 0;
+  u.onend = u.onerror = () => duckMusic(false);
+  duckMusic(true);
   s.speak(u);
 }
 
