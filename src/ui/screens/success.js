@@ -1,6 +1,6 @@
 import { h } from '../dom.js';
 import { icon, giftArt } from '../art/icons.js';
-import { speak, playSound } from '../../audio/speech.js';
+import { speak } from '../../audio/speech.js';
 import { successHead, successLine } from '../../audio/lines.js';
 import { clearGame } from '../../state/store.js';
 
@@ -23,7 +23,6 @@ export function render(app) {
       app.go('home');
     } }, '처음 화면으로'),
   );
-  playSound('fireworks');
-  setTimeout(say, 1800);
+  setTimeout(say, 400);
   return el;
 }

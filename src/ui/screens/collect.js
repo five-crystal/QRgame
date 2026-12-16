@@ -7,6 +7,9 @@ import { RECIPES } from '../../data/recipes.js';
 import { cardById } from '../../data/cards.js';
 import { requiredCollect } from '../../game/flow.js';
 
+// 레시피 설명은 판마다 처음 한 번만 저절로 읽는다(카드를 찍고 돌아올 때마다 반복되지 않게).
+const readRecipes = new Set();
+
 export function render(app) {
   const { game, progress } = app.state;
   const room = app.settings().rooms[1].name;
@@ -39,6 +42,10 @@ export function render(app) {
     h('div', { class: 'spacer' }),
     h('button', { class: 'btn btn-primary', type: 'button', onClick: () => app.go('scan') }, h('span', { html: icon('camera', 28) }), '재료 카드 찍기'),
   );
-  setTimeout(sayRecipe, 300);
+  const key = `${game.recipe}:${game.mazeSeed}`;
+  if (!readRecipes.has(key)) {
+    readRecipes.add(key);
+    setTimeout(sayRecipe, 300);
+  }
   return el;
 }

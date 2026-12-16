@@ -56,10 +56,10 @@ it('home has a music on/off button', () => {
   expect(isMusicOn()).toBe(false);
   expect(btn.getAttribute('aria-label')).toBe('배경음악 켜기');
 });
-it('the mission success screen plays fireworks once', () => {
+it('the mission success screen plays no fireworks', () => {
   saveGame({ mode: 'together', easyFind: 'E01', hardFind: 'H01', recipe: 'R01', proverb: 'P01', mazeSize: 7, mazeSeed: 1 }, { ...initialProgress(), stage: 'done' });
   const root = document.createElement('div');
   document.body.replaceChildren(root);
   createApp(root, { success }).go('success');
-  expect(sounds).toEqual(['fireworks']);
+  expect(sounds).toEqual([]);
 });
