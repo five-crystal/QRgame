@@ -1,7 +1,7 @@
 import { h } from '../dom.js';
 import { icon, ROOM_ICON_LABELS } from '../art/icons.js';
 import { ROOM_ICONS } from '../../data/roomIcons.js';
-import { saveSettings, clearGame, isSettingsValid, validateCode } from '../../state/store.js';
+import { saveSettings, isSettingsValid, validateCode } from '../../state/store.js';
 import { hasKoreanVoice } from '../../audio/speech.js';
 
 const ROOM_ROLES = ['찾아 찍기 공간', '재료 + 미로 공간', '자물쇠 상자 있는 곳'];
@@ -22,7 +22,6 @@ export function render(app) {
   };
   const saveBtn = h('button', { class: 'btn btn-primary', type: 'button', onClick: saveAndGo('home') }, '저장하고 돌아가기');
   const error = h('p', { class: 'field-error', role: 'alert' });
-  const notice = h('p', { class: 'muted small', role: 'status' });
 
   const validate = () => {
     const msgs = [];
@@ -73,17 +72,8 @@ export function render(app) {
     error,
     h('div', { class: 'stack-10 actions' },
       saveBtn,
-      h('button', { class: 'btn btn-card', type: 'button', onClick: saveAndGo('voice') },
-        h('span', { html: icon('speaker', 22) }), '산타 목소리 넣기'),
       h('button', { class: 'btn btn-card', type: 'button', onClick: saveAndGo('print') },
         h('span', { html: icon('print', 22) }), 'QR 카드 인쇄하기'),
-      h('button', { class: 'btn btn-ghost', type: 'button', onClick: () => {
-        if (!window.confirm('지금 하던 게임을 지우고 새로 시작할까요?')) return;
-        clearGame();
-        app.setState({ game: null, progress: null });
-        notice.textContent = '새 게임 준비 완료! 카드를 다시 숨기고 시작 화면에서 모드를 골라 주세요. 쉬운·어려운 버전은 문제가 새로 섞이고, 함께 하기는 산타 목소리에 맞춘 크리스마스 판으로 해요.';
-      } }, '새 게임 만들기'),
-      notice,
       h('button', { class: 'btn btn-ghost', type: 'button', onClick: () => app.go('home') }, '취소')),
   );
   validate();

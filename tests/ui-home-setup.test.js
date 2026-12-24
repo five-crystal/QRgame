@@ -80,13 +80,11 @@ it('setup shows saved values and lets you pick a room icon', () => {
   bed.click();
   expect(root.querySelector('[data-room="0"][data-icon="bed"]').getAttribute('aria-pressed')).toBe('true');
 });
-it('new game button clears the current game after confirm', () => {
-  saveGame({ mode: 'together', easyFind: 'E01', hardFind: 'H02', recipe: 'R01', proverb: 'P01', mazeSize: 7, mazeSeed: 1 },
-    { stage: 'collect', found: { easy: true, hard: true }, pending: null, collected: [], digits: ['0'] });
-  vi.spyOn(window, 'confirm').mockReturnValue(true);
+it('setup has no Santa voice button and no new game button', () => {
   const app = start(); app.go('setup');
-  button('새 게임 만들기').click();
-  expect(loadState().game).toBeNull();
+  expect(button('산타 목소리 넣기')).toBeUndefined();
+  expect(button('새 게임 만들기')).toBeUndefined();
+  expect(button('QR 카드 인쇄하기')).toBeDefined();
 });
 it('going to print saves the settings first', () => {
   const app = start();

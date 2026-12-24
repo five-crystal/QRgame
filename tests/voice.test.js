@@ -18,12 +18,12 @@ const open = name => {
 };
 beforeEach(() => { localStorage.clear(); setVoiceClips(new Map()); });
 
-it('함께 하기 uses the prepared Christmas game', () => {
+it('함께 하기 starts a fresh shuffled game even if an old Christmas game was prepared', () => {
   savePrepared(prepared);
   const app = open('home');
   [...root.querySelectorAll('button')].find(b => b.textContent.includes('함께 하기')).click();
-  expect(app.state.game).toEqual(prepared);
-  expect(loadState().prepared).toEqual(prepared); // 다시 해도 같은 판
+  expect(app.state.game.mode).toBe('together');
+  expect(app.state.game).not.toEqual(prepared);
 });
 it('voice screen prepares a together game once and lists every line', () => {
   open('voice');

@@ -1,7 +1,6 @@
 import { h } from '../dom.js';
 import { icon, giftArt } from '../art/icons.js';
 import { createGame } from '../../game/newGame.js';
-import { loadState } from '../../state/store.js';
 import { initialProgress } from '../../game/flow.js';
 import { unlockSpeech } from '../../audio/speech.js';
 import { isMusicOn, setMusicOn, startMusic } from '../../audio/music.js';
@@ -13,8 +12,7 @@ export function render(app) {
 
   const startMode = mode => () => {
     unlockSpeech();
-    const prepared = mode === 'together' ? loadState().prepared : null;
-    app.setState({ game: prepared ?? createGame(mode), progress: initialProgress() });
+    app.setState({ game: createGame(mode), progress: initialProgress() });
     app.go('room');
   };
 
